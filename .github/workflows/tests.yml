@@ -57,7 +57,8 @@ jobs:
         )
         || 'ubuntu-latest'
       }}
-    container: discourse/discourse_test:release
+    # Pinned: the moving release tag changes Ruby under an unchanged commit.
+    container: discourse/discourse_test:20261016-0302-release-ruby-4.0.7
     timeout-minutes: >-
       ${{
         matrix.build_type == 'system' && (matrix.target == 'core-plugins' || matrix.target == 'official-plugins' || matrix.target == 'core')
@@ -88,22 +89,13 @@ jobs:
     strategy:
       fail-fast: false
 
+      # Left out: the five jobs that need upstream's 8 and 16-core runners.
       matrix:
         include:
         - target: core
-          build_type: backend
-        - target: core
           build_type: frontend
-        - target: core
-          build_type: system
-        - target: plugins
-          build_type: backend
         - target: plugins
           build_type: frontend
-        - target: core-plugins
-          build_type: system
-        - target: chat
-          build_type: system
         - target: official-plugins
           build_type: system
         - target: themes
