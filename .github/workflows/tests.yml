@@ -90,14 +90,11 @@ jobs:
       fail-fast: false
 
       # Left out: the five jobs that need upstream's 8 and 16-core runners.
+      # Also the two plugin jobs: they fetch plugins that need a newer core.
       matrix:
         include:
         - target: core
           build_type: frontend
-        - target: plugins
-          build_type: frontend
-        - target: official-plugins
-          build_type: system
         - target: themes
           build_type: frontend
         - target: themes
@@ -204,8 +201,7 @@ jobs:
         done
 
     - name: Pull compatible versions of plugins
-      # Also on main: this commit stays put while the plugins move on.
-      if: matrix.target == 'official-plugins' || matrix.target == 'plugins'
+      if: (matrix.target == 'official-plugins' || matrix.target == 'plugins') && (github.ref_name != 'main' && github.base_ref != 'main')
       run: LOAD_PLUGINS=0 bin/rake plugin:pull_compatible_all
 
     - name: Checkout official themes
